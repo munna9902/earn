@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Earn Rewards</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #f3f4f6; } 
+        .hide{display:none !important;} 
+        *{ -ms-overflow-style:none; scrollbar-width:none;} 
+        ::-webkit-scrollbar{display:none;}
+    </style>
+</head>
+<body>
+
+<div id="admin-login" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white p-8 rounded-xl shadow-lg w-full max-w-sm">
+        <h2 class="text-2xl font-bold text-center mb-6 text-gray-800">Admin Login</h2>
+        <input type="email" id="login-email" placeholder="Admin Email" class="w-full border p-3 rounded-lg mb-4 outline-none focus:border-blue-500">
+        <input type="password" id="login-password" placeholder="Password" class="w-full border p-3 rounded-lg mb-6 outline-none focus:border-blue-500">
+        <button id="btn-login" class="w-full bg-blue-600 text-white font-bold py-3 rounded-lg hover:bg-blue-700 transition">Login</button>
+    </div>
+</div>
+
+<div id="admin-dashboard" class="hide h-screen flex flex-col md:flex-row overflow-hidden">
+    <!-- Responsive Sidebar/Top Nav -->
+    <div class="w-full md:w-64 bg-gray-900 text-white p-4 flex flex-row md:flex-col gap-2 overflow-x-auto whitespace-nowrap shrink-0 border-b md:border-b-0 md:border-r border-gray-700 items-center md:items-stretch shadow-lg z-10">
+        <h2 class="text-lg md:text-xl font-black md:mb-6 text-center text-orange-400 mr-4 md:mr-0 shrink-0">Admin Panel</h2>
+        <button class="nav-btn bg-gray-700 py-2 md:py-3 rounded text-left px-4 hover:bg-gray-600 text-sm md:text-base font-semibold transition" data-view="panel-users">Users</button>
+        <button class="nav-btn py-2 md:py-3 rounded text-left px-4 hover:bg-gray-600 text-sm md:text-base font-semibold transition" data-view="panel-withdrawals">Withdrawals</button>
+        <button class="nav-btn py-2 md:py-3 rounded text-left px-4 hover:bg-gray-600 text-sm md:text-base font-semibold transition" data-view="panel-surveys">Surveys</button>
+        <button class="nav-btn py-2 md:py-3 rounded text-left px-4 hover:bg-gray-600 text-sm md:text-base font-semibold transition" data-view="panel-proofs">Survey Proofs</button>
+        <button id="btn-logout" class="md:mt-auto bg-red-600 py-2 md:py-3 rounded hover:bg-red-700 px-4 text-sm md:text-base font-semibold ml-auto md:ml-0 shrink-0 transition">Logout</button>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 p-4 md:p-8 overflow-y-auto">
+        
+        <!-- Users -->
+        <div id="panel-users" class="panel-view">
+            <h2 class="text-xl md:text-2xl font-bold mb-4 text-gray-800">Manage Users</h2>
+            <div class="bg-white rounded-lg shadow overflow-x-auto w-full">
+                <table class="w-full text-left border-collapse min-w-[500px]">
+                    <thead class="bg-gray-100 text-gray-600"><tr><th class="p-3 text-sm">Name/Email</th><th class="p-3 text-sm">Balance</th><th class="p-3 text-sm">Status</th><th class="p-3 text-sm">Action</th></tr></thead>
+                    <tbody id="users-table"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Withdrawals -->
+        <div id="panel-withdrawals" class="panel-view hide">
+            <h2 class="text-xl md:text-2xl font-bold mb-4 text-gray-800">Pending Withdrawals</h2>
+            <div class="bg-white rounded-lg shadow overflow-x-auto w-full">
+                <table class="w-full text-left border-collapse min-w-[500px]">
+                    <thead class="bg-gray-100 text-gray-600"><tr><th class="p-3 text-sm">User</th><th class="p-3 text-sm">bKash Number</th><th class="p-3 text-sm">Coins</th><th class="p-3 text-sm">Action</th></tr></thead>
+                    <tbody id="withdrawals-table"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Surveys -->
+        <div id="panel-surveys" class="panel-view hide">
+            <h2 class="text-xl md:text-2xl font-bold mb-4 text-gray-800">Manage Surveys</h2>
+            <div class="bg-white p-4 rounded-lg shadow mb-6 border border-gray-200 w-full max-w-lg">
+                <h3 class="font-bold mb-3 text-gray-700">Add New Survey Task</h3>
+                <input type="text" id="s-title" placeholder="Survey Title (e.g. Download App)" class="border p-3 w-full mb-3 rounded-lg outline-none focus:border-blue-500 focus:ring-2 ring-blue-200">
+                <input type="url" id="s-link" placeholder="Survey URL Link (Optional)" class="border p-3 w-full mb-3 rounded-lg outline-none focus:border-blue-500 focus:ring-2 ring-blue-200">
+                <input type="number" id="s-reward" placeholder="Coin Reward (e.g. 50)" class="border p-3 w-full mb-3 rounded-lg outline-none focus:border-blue-500 focus:ring-2 ring-blue-200">
+                <textarea id="s-inst" placeholder="Instructions & Required Proof" class="border p-3 w-full mb-3 rounded-lg h-24 outline-none focus:border-blue-500 focus:ring-2 ring-blue-200"></textarea>
+                <button id="btn-add-survey" class="bg-green-600 w-full md:w-auto text-white px-6 py-3 rounded-lg font-bold hover:bg-green-700 transition shadow-md active:scale-95">Add Survey</button>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow overflow-x-auto w-full">
+                <table class="w-full text-left border-collapse min-w-[400px]">
+                    <thead class="bg-gray-100 text-gray-600"><tr><th class="p-3 text-sm">Survey Title</th><th class="p-3 text-sm">Reward</th><th class="p-3 text-sm">Action</th></tr></thead>
+                    <tbody id="surveys-table"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Survey Proofs -->
+        <div id="panel-proofs" class="panel-view hide">
+            <h2 class="text-xl md:text-2xl font-bold mb-4 text-gray-800">Pending Survey Proofs</h2>
+            <div class="bg-white rounded-lg shadow overflow-x-auto w-full">
+                <table class="w-full text-left border-collapse min-w-[600px]">
+                    <thead class="bg-gray-100 text-gray-600"><tr><th class="p-3 text-sm">User</th><th class="p-3 text-sm">Survey Title</th><th class="p-3 text-sm">Submitted Proof</th><th class="p-3 text-sm">Action</th></tr></thead>
+                    <tbody id="proofs-table"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+    import { getFirestore, collection, onSnapshot, doc, updateDoc, deleteDoc, addDoc, getDoc, increment } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAd8Vj2DRFKTNKXODuZ6m0eleII3K0x48U",
+      authDomain: "betting-6eb77.firebaseapp.com",
+      databaseURL: "https://betting-6eb77-default-rtdb.firebaseio.com",
+      projectId: "betting-6eb77",
+      storageBucket: "betting-6eb77.firebasestorage.app",
+      messagingSenderId: "779697949662",
+      appId: "1:779697949662:web:246179fd7f42d6a6e1eb4f"
+    };
+
+    const app = initializeApp(firebaseConfig); 
+    const auth = getAuth(app); 
+    const db = getFirestore(app);
+
+    // Sidebar Nav Logic
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.replace('bg-gray-700', 'hover:bg-gray-600'));
+            e.target.classList.remove('hover:bg-gray-600');
+            e.target.classList.add('bg-gray-700');
+            document.querySelectorAll('.panel-view').forEach(v => v.classList.add('hide'));
+            document.getElementById(e.target.dataset.view).classList.remove('hide');
+        });
+    });
+
+    document.getElementById('btn-login').addEventListener('click', async () => {
+        const e = document.getElementById('login-email').value, p = document.getElementById('login-password').value;
+        if(!e||!p) return alert("Fill fields");
+        const btn = document.getElementById('btn-login'); btn.innerText = "Checking...";
+        try{ await signInWithEmailAndPassword(auth, e, p); }catch(err){ alert(err.message); btn.innerText = "Login"; }
+    });
+
+    document.getElementById('btn-logout').addEventListener('click', () => {
+        if(confirm("Are you sure you want to logout?")) signOut(auth);
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+        if(user) {
+            document.getElementById('admin-login').classList.add('hide');
+            document.getElementById('admin-dashboard').classList.remove('hide');
+            loadData();
+        } else {
+            document.getElementById('admin-login').classList.remove('hide');
+            document.getElementById('admin-dashboard').classList.add('hide');
+        }
+    });
+
+    function loadData() {
+        // Users List
+        onSnapshot(collection(db, "users"), (snap) => {
+            let h = ""; snap.forEach(d => { let u=d.data(); h+=`<tr class="border-b hover:bg-gray-50">
+                <td class="p-3 text-sm">${u.name}<br><span class="text-xs text-gray-500">${u.email}</span></td>
+                <td class="p-3 font-bold text-sm text-green-600">${parseFloat(u.balance||0).toFixed(2)}</td>
+                <td class="p-3 text-sm">${u.isBanned?'<span class="text-red-500 font-bold bg-red-100 px-2 py-0.5 rounded">Banned</span>':'<span class="text-green-600 font-bold bg-green-100 px-2 py-0.5 rounded">Active</span>'}</td>
+                <td class="p-3"><button onclick="toggleBan('${d.id}', ${u.isBanned}, this)" class="bg-${u.isBanned?'green':'red'}-500 text-white px-3 py-1.5 rounded text-xs font-bold shadow-sm transition active:scale-95">${u.isBanned?'Unban':'Ban'}</button></td></tr>`; });
+            document.getElementById('users-table').innerHTML = h;
+        });
+
+        // Withdrawals - Sorted newest first
+        onSnapshot(collection(db, "withdrawals"), (snap) => {
+            let records =[];
+            snap.forEach(d => records.push({id: d.id, ...d.data()}));
+            records.sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp));
+            
+            let h = ""; 
+            records.forEach(w => { 
+                if(w.status==='pending'){ 
+                    h+=`<tr class="border-b hover:bg-gray-50">
+                    <td class="p-3 text-sm">${w.name}<br><span class="text-[10px] text-gray-500">${w.uid}</span></td><td class="p-3 font-bold text-blue-600 text-sm">${w.number}</td><td class="p-3 font-bold text-sm text-orange-600">${w.amount}</td>
+                    <td class="p-3 whitespace-nowrap"><button onclick="accWithdraw('${w.id}', this)" class="bg-green-500 text-white px-3 py-1.5 rounded text-xs font-bold mr-1 shadow-sm transition active:scale-95"><i class="fas fa-check"></i> Accept</button><button onclick="rejWithdraw('${w.id}', '${w.uid}', ${w.amount}, this)" class="bg-red-500 text-white px-3 py-1.5 rounded text-xs font-bold shadow-sm transition active:scale-95"><i class="fas fa-times"></i> Reject</button></td></tr>`; 
+                }
+            });
+            document.getElementById('withdrawals-table').innerHTML = h || '<tr><td colspan="4" class="p-4 text-center text-gray-500 font-medium">No pending withdrawals.</td></tr>';
+        });
+
+        // Surveys List (With Delete Option)
+        onSnapshot(collection(db, "surveys"), (snap) => {
+            let h = ""; snap.forEach(d => { let s=d.data(); h+=`<tr class="border-b hover:bg-gray-50">
+                <td class="p-3 font-bold text-sm text-gray-800">${s.title}<br><span class="font-normal text-xs text-gray-500 block mt-0.5">${s.instructions}</span></td>
+                <td class="p-3 font-black text-orange-500 text-sm">${s.reward} Coins</td>
+                <td class="p-3"><button onclick="delSurvey('${d.id}', this)" class="bg-red-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm hover:bg-red-600 transition active:scale-95"><i class="fas fa-trash-alt"></i> Delete</button></td></tr>`; });
+            document.getElementById('surveys-table').innerHTML = h || '<tr><td colspan="3" class="p-4 text-center text-gray-500 font-medium">No surveys added yet.</td></tr>';
+        });
+
+        // Survey Proofs
+        onSnapshot(collection(db, "survey_submissions"), async (snap) => {
+            let h = ""; 
+            snap.forEach(d => { let p=d.data(); if(p.status==='pending'){ h+=`<tr class="border-b hover:bg-gray-50">
+                <td class="p-3 text-sm font-bold text-gray-700">${p.name}</td><td class="p-3 text-xs text-gray-500 max-w-[120px] truncate">${p.surveyId}</td><td class="p-3 text-sm bg-gray-50 font-mono text-gray-600 break-all">${p.proof}</td>
+                <td class="p-3 whitespace-nowrap"><button onclick="accProof('${d.id}', '${p.uid}', '${p.surveyId}', this)" class="bg-green-500 text-white px-3 py-1.5 rounded text-xs font-bold mr-1 shadow-sm transition active:scale-95"><i class="fas fa-check"></i> Accept</button><button onclick="rejProof('${d.id}', this)" class="bg-red-500 text-white px-3 py-1.5 rounded text-xs font-bold shadow-sm transition active:scale-scale-95"><i class="fas fa-times"></i> Reject</button></td></tr>`; }});
+            document.getElementById('proofs-table').innerHTML = h || '<tr><td colspan="4" class="p-4 text-center text-gray-500 font-medium">No pending proofs.</td></tr>';
+        });
+    }
+
+    // Window Functions (Fast responsive UI updates)
+    window.toggleBan = async (uid, currentStatus, btn) => { 
+        btn.innerText = "Wait..."; btn.disabled = true;
+        await updateDoc(doc(db, "users", uid), {isBanned: !currentStatus}); 
+    }
+    
+    window.accWithdraw = async (id, btn) => { 
+        btn.innerText = "Wait..."; btn.disabled = true;
+        try { await updateDoc(doc(db, "withdrawals", id), {status: "accepted"}); } catch(e){ alert(e.message); btn.innerText = "Accept"; btn.disabled = false;}
+    }
+    
+    window.rejWithdraw = async (id, uid, amt, btn) => { 
+        btn.innerText = "Wait..."; btn.disabled = true;
+        try {
+            await updateDoc(doc(db, "withdrawals", id), {status: "rejected"}); 
+            await updateDoc(doc(db, "users", uid), {balance: increment(amt)}); 
+        } catch(e) { alert(e.message); btn.innerText = "Reject"; btn.disabled = false; }
+    }
+    
+    window.delSurvey = async (id, btn) => { 
+        if(confirm("Are you sure you want to delete this survey? It will be removed from the user app immediately.")) {
+            btn.innerText = "Wait..."; btn.disabled = true;
+            try { await deleteDoc(doc(db, "surveys", id)); alert("Survey deleted successfully!"); } 
+            catch(e) { alert("Error deleting survey: " + e.message); btn.innerText = "Delete"; btn.disabled = false;}
+        }
+    }
+    
+    // Add Survey (With URL Link)
+    document.getElementById('btn-add-survey').addEventListener('click', async () => {
+        const title = document.getElementById('s-title').value;
+        const r = parseFloat(document.getElementById('s-reward').value);
+        const inst = document.getElementById('s-inst').value;
+        const link = document.getElementById('s-link').value.trim();
+
+        if(!title||!r||!inst) return alert("Fill all required fields");
+        
+        document.getElementById('btn-add-survey').innerText = "Adding...";
+        await addDoc(collection(db, "surveys"), {
+            title: title, 
+            reward: r, 
+            instructions: inst, 
+            link: link, 
+            timestamp: new Date().toISOString()
+        });
+        
+        document.getElementById('s-title').value=""; 
+        document.getElementById('s-reward').value=""; 
+        document.getElementById('s-inst').value="";
+        document.getElementById('s-link').value="";
+        document.getElementById('btn-add-survey').innerText = "Add Survey";
+        alert("Survey added successfully!");
+    });
+
+    // Accept Proof -> Add Coins to User
+    window.accProof = async (proofId, uid, surveyId, btn) => {
+        btn.innerText = "Wait..."; btn.disabled = true;
+        try {
+            const surveyDoc = await getDoc(doc(db, "surveys", surveyId));
+            if(surveyDoc.exists()) {
+                const reward = surveyDoc.data().reward;
+                await updateDoc(doc(db, "users", uid), { balance: increment(reward) });
+                await updateDoc(doc(db, "survey_submissions", proofId), { status: "accepted" });
+            } else { 
+                alert("Warning: Original Survey was deleted. Rejecting proof automatically."); 
+                await updateDoc(doc(db, "survey_submissions", proofId), { status: "rejected_due_to_deletion" }); 
+            }
+        } catch(e) { console.log(e); btn.innerText = "Accept"; btn.disabled = false;}
+    }
+    
+    window.rejProof = async (proofId, btn) => { 
+        btn.innerText = "Wait..."; btn.disabled = true;
+        await updateDoc(doc(db, "survey_submissions", proofId), { status: "rejected" }); 
+    }
+</script>
+</body>
+</html>
